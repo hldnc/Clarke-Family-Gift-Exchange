@@ -170,7 +170,7 @@ const giftsFor=id=>{const a=allFor(id);return S.limit?a.slice(0,S.limit):a};
 const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const ballIn=p=>p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.remove()">`:esc(initials(p.name));
 const col=p=>ORN[S.people.indexOf(p)%ORN.length];
-const pic=(x,cls)=>{const a=window.artFor?window.artFor(x.id):'';return a?`<div class="art">${a}</div>`:x.img?`<img src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
+const pic=(x,cls)=>{const a=(x.img&&x.img.startsWith('data:'))?'':(window.artFor?window.artFor(x.id):'');return a?`<div class="art">${a}</div>`:x.img?`<img src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
 const poss=n=>/s$/i.test(n)?n+"'":n+"'s";
 const score=id=>{const g=giftsFor(id).filter(x=>S.guess[x.id]);return {right:g.filter(x=>S.guess[x.id]===x.from).length,tried:g.length}};
 const bow=c=>`<svg class="bow" viewBox="0 0 100 46" aria-hidden="true"><path d="M50 40C30 44 6 40 4 24S26 2 50 34Z" fill="${c}"/><path d="M50 40C70 44 94 40 96 24S74 2 50 34Z" fill="${c}"/><path d="M50 36 38 46h8l4-6 4 6h8Z" fill="${c}"/><ellipse cx="50" cy="36" rx="9" ry="8" fill="${c}"/><path d="M16 24c8-6 20 2 30 10" stroke="#0003" stroke-width="3" fill="none"/><path d="M84 24c-8-6-20 2-30 10" stroke="#0003" stroke-width="3" fill="none"/></svg>`;
