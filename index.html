@@ -63,7 +63,7 @@ button{cursor:pointer;border:0;background:none}
  @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 }
 .card{width:min(300px,100%);min-height:150px;background:var(--ivory);color:#1d1d1d;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-align:left;box-shadow:0 10px 0 -4px #0000003a;border-top:10px solid var(--p)}
-.card .gt{font:600 21px/1.2 Fredoka,sans-serif}
+.card .gt{font:600 19px/1.25 Fredoka,sans-serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .card .fr{font-size:14px;color:#5a5a5a;margin-top:auto}
 .card img{width:100%;max-height:150px;object-fit:cover;border-radius:10px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
@@ -75,7 +75,9 @@ button{cursor:pointer;border:0;background:none}
 .rc{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;background:var(--ivory);color:#1b1b1b;border-radius:28px;padding:clamp(24px,5vw,54px);text-align:center;border-top:18px solid var(--red)}
 .rc .who{font:600 20px Fredoka,sans-serif;color:#7a1630}
 .rc .gt{font:700 clamp(32px,6vw,60px)/1.08 Fredoka,sans-serif;margin:14px 0}
-.rc img{max-width:100%;max-height:48vh;object-fit:contain;border-radius:16px;margin:6px auto 10px;display:block}
+.rc .gt.m{font-size:clamp(24px,3.6vw,38px);line-height:1.15}
+.rc .gt.l{font-size:clamp(19px,2.4vw,27px);line-height:1.25;font-weight:600}
+.rc img{max-width:100%;max-height:38vh;object-fit:contain;border-radius:16px;margin:6px auto 10px;display:block}
 .rc .fr{font-size:20px;color:#444}
 .rc .fr b{color:#1b1b1b}
 .rc .row{justify-content:center;margin-top:24px}
@@ -254,7 +256,7 @@ function reveal(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;cur=id;const
  const chips=givers().map(p=>`<button class="chip" data-guess="${p.id}"><span class="mini" style="--c:${col(p)}">${ballIn(p)}</span>${esc(p.name)}</button>`).join('');
  const after=done?`${gs?`<div class="verdict ${gs===g.from?'yes':'no'}">${gs===g.from?'You got it!':'Nope!'}</div>`:''}<div class="fr" style="margin-top:8px">${gs&&gs!==g.from?`You guessed ${esc(P(gs)?.name||'')}. `:''}It was from <b>${esc(fr?fr.name:'someone')}</b></div><div class="row"><button class="btn ghost" data-close>Back to the pile</button>${more?'<button class="btn red" data-nextgift>Open the next one</button>':''}</div>`
   :`<div class="ask">${to.kid?`Who gave ${esc(to.name)} this?`:'Who gave you this?'}</div><div class="chips">${chips}</div><button class="skip" data-show>Skip the guess and just show me</button>`;
- rev.innerHTML=`<div class="rc">${STARS}<div class="who">${esc(poss(to.name))} gift is…</div><div class="gt">${esc(g.text)}</div>${g.img?`<img src="${esc(g.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${after}</div>`;
+ rev.innerHTML=`<div class="rc">${STARS}<div class="who">${esc(poss(to.name))} gift is…</div><div class="gt ${g.text.length>140?'l':g.text.length>55?'m':''}">${esc(g.text)}</div>${g.img?`<img src="${esc(g.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${after}</div>`;
  rev.hidden=false;(rev.querySelector('[data-nextgift],[data-close],.chip')||rev).focus()}
 function closeRev(){rev.hidden=true;cur=null;render()}
 function openGift(id){const el=app.querySelector(`[data-gift="${id}"]`);if(!S.opened[id])S.opened[id]=true;save();
