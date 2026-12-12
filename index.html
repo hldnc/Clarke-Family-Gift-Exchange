@@ -66,6 +66,9 @@ button{cursor:pointer;border:0;background:none}
 .card .gt{font:600 19px/1.25 Fredoka,sans-serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .card .fr{font-size:14px;color:#5a5a5a;margin-top:auto}
 .card img{width:100%;max-height:150px;object-fit:cover;border-radius:10px}
+.card .art svg{width:100%;height:auto;max-height:160px;display:block;border-radius:10px}
+.rc .art{margin:6px auto 10px;max-width:min(520px,100%)}
+.rc .art svg{width:100%;height:auto;max-height:38vh;display:block;border-radius:18px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
@@ -133,6 +136,7 @@ textarea{min-height:120px;resize:vertical}
 <body>
 <main id="app"><div class="wrap"><h1>Christmas gift reveal</h1><p>Loading the presents…</p></div></main>
 <div id="rev" hidden role="dialog" aria-modal="true" aria-label="Gift reveal"></div>
+<script src="art.js"></script>
 <script>
 {
 const app=document.getElementById('app'),rev=document.getElementById('rev');
@@ -166,6 +170,7 @@ const giftsFor=id=>{const a=allFor(id);return S.limit?a.slice(0,S.limit):a};
 const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const ballIn=p=>p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.remove()">`:esc(initials(p.name));
 const col=p=>ORN[S.people.indexOf(p)%ORN.length];
+const pic=(x,cls)=>{const a=window.artFor?window.artFor(x.id):'';return a?`<div class="art">${a}</div>`:x.img?`<img src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
 const poss=n=>/s$/i.test(n)?n+"'":n+"'s";
 const score=id=>{const g=giftsFor(id).filter(x=>S.guess[x.id]);return {right:g.filter(x=>S.guess[x.id]===x.from).length,tried:g.length}};
 const bow=c=>`<svg class="bow" viewBox="0 0 100 46" aria-hidden="true"><path d="M50 40C30 44 6 40 4 24S26 2 50 34Z" fill="${c}"/><path d="M50 40C70 44 94 40 96 24S74 2 50 34Z" fill="${c}"/><path d="M50 36 38 46h8l4-6 4 6h8Z" fill="${c}"/><ellipse cx="50" cy="36" rx="9" ry="8" fill="${c}"/><path d="M16 24c8-6 20 2 30 10" stroke="#0003" stroke-width="3" fill="none"/><path d="M84 24c-8-6-20 2-30 10" stroke="#0003" stroke-width="3" fill="none"/></svg>`;
@@ -192,7 +197,7 @@ function person(){
  <div class="hero"><span class="ball" style="--c:${col(p)}">${ballIn(p)}</span><div><h1>${esc(p.name)} is opening presents</h1><p>${g.length?`${o} of ${g.length} opened${sc.tried?`, ${sc.right} guessed right`:''}. ${p.kid?'Mom and Dad guess for this one.':'Tap a present.'}`:'No gifts for this person yet.'}</p>${g.length?`<div class="bar"><i style="width:${o/g.length*100}%"></i></div>`:''}</div></div>
  <div class="pile">${g.length?g.map(x=>{const w=WRAP[hash(x.id)%WRAP.length],h=hash(x.id+'s'),fr=P(x.from),st=`--p:${w.p};--r:${w.r};--w:${120+h%60}px;--h:${80+(h>>3)%70}px;${w.pat?`--pat:${w.pat}`:''}`;
   if(S.opened[x.id]){const gs=S.guess[x.id];const res=gs?(gs===x.from?'<span class="res yes">Guessed right</span>':`<span class="res no">Guessed ${esc(P(gs)?.name||'')}</span>`):'';
-   return `<button class="card" data-open="${x.id}" style="${st}">${x.img?`<img src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="gt">${esc(x.text)}</span>${res}<span class="fr">${gs||S.opened[x.id]==='shown'?'From '+esc(fr?fr.name:'someone'):'Tap to guess who it’s from'}</span></button>`}
+   return `<button class="card" data-open="${x.id}" style="${st}">${pic(x)}<span class="gt">${esc(x.text)}</span>${res}<span class="fr">${gs||S.opened[x.id]==='shown'?'From '+esc(fr?fr.name:'someone'):'Tap to guess who it’s from'}</span></button>`}
   return `<button class="gift" data-gift="${x.id}" style="${st}" aria-label="Wrapped present"><span class="top2">${bow(w.r)}<span class="lid"></span></span><span class="box"></span></button>`}).join(''):`<div class="empty">Add gifts in Set up.</div>`}</div></div>`;
 }
 
@@ -256,7 +261,7 @@ function reveal(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;cur=id;const
  const chips=givers().map(p=>`<button class="chip" data-guess="${p.id}"><span class="mini" style="--c:${col(p)}">${ballIn(p)}</span>${esc(p.name)}</button>`).join('');
  const after=done?`${gs?`<div class="verdict ${gs===g.from?'yes':'no'}">${gs===g.from?'You got it!':'Nope!'}</div>`:''}<div class="fr" style="margin-top:8px">${gs&&gs!==g.from?`You guessed ${esc(P(gs)?.name||'')}. `:''}It was from <b>${esc(fr?fr.name:'someone')}</b></div><div class="row"><button class="btn ghost" data-close>Back to the pile</button>${more?'<button class="btn red" data-nextgift>Open the next one</button>':''}</div>`
   :`<div class="ask">${to.kid?`Who gave ${esc(to.name)} this?`:'Who gave you this?'}</div><div class="chips">${chips}</div><button class="skip" data-show>Skip the guess and just show me</button>`;
- rev.innerHTML=`<div class="rc">${STARS}<div class="who">${esc(poss(to.name))} gift is…</div><div class="gt ${g.text.length>140?'l':g.text.length>55?'m':''}">${esc(g.text)}</div>${g.img?`<img src="${esc(g.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${after}</div>`;
+ rev.innerHTML=`<div class="rc">${STARS}<div class="who">${esc(poss(to.name))} gift is…</div><div class="gt ${g.text.length>140?'l':g.text.length>55?'m':''}">${esc(g.text)}</div>${pic(g)}${after}</div>`;
  rev.hidden=false;(rev.querySelector('[data-nextgift],[data-close],.chip')||rev).focus()}
 function closeRev(){rev.hidden=true;cur=null;render()}
 function openGift(id){const el=app.querySelector(`[data-gift="${id}"]`);if(!S.opened[id])S.opened[id]=true;save();
