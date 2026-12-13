@@ -150,7 +150,7 @@ let KEY='state-v3',BASE=null;
 const fromData=b=>({people:b.people.map(p=>({...p})),gifts:b.gifts.map(g=>({...g})),raw:{},opened:{},guess:{},limit:b.limit||0});
 let S=null,view={v:'home'},armed=null,cur=null;
 
-function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return h>>>0}
 function sample(){
  const people=DEF.map(([n,k])=>({id:uid(),name:n,photo:null,kid:!!k}));const gifts=[];let k=0;
  people.filter(p=>!p.kid).forEach(g=>people.forEach(r=>{gifts.push({id:uid(),from:g.id,to:r.id,text:IDEAS[(k++*7)%IDEAS.length],img:null,sample:true})}));
@@ -165,7 +165,7 @@ let st;function save(){clearTimeout(st);st=setTimeout(async()=>{try{const d=awai
 
 const P=id=>S.people.find(p=>p.id===id);
 const givers=()=>S.people.filter(p=>!p.kid);
-const allFor=id=>S.gifts.filter(g=>g.to===id&&g.text.trim()).sort((a,b)=>hash(a.id)-hash(b.id));
+const allFor=id=>S.gifts.filter(g=>g.to===id&&g.text.trim()).sort((a,b)=>hash(a.id+'|mix')-hash(b.id+'|mix'));
 const giftsFor=id=>{const a=allFor(id);return S.limit?a.slice(0,S.limit):a};
 const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const ballIn=p=>p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.remove()">`:esc(initials(p.name));
